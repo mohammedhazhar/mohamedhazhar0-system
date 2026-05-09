@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mohammed Hazhar | Professional Debt System v4.0</title>
+    <style>
+        :root { --primary: #3d6cb9; --bg: #f2f5f9; --text: #2c3e50; --white: #ffffff; --danger: #e74c3c; --success: #2ecc71; }
+        body.dark-mode { --bg: #1a202c; --text: #f7fafc; --white: #2d3748; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg); margin: 0; padding-bottom: 90px; color: var(--text); transition: 0.3s; }
+        
+        /* چوونەژوورەوە */
+        #loginPage { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #29487d; display: flex; justify-content: center; align-items: center; z-index: 3000; }
+        .login-box { background: white; padding: 30px; border-radius: 25px; width: 85%; max-width: 350px; text-align: center; color: #333; }
+
+        .header { background: linear-gradient(135deg, #29487d, var(--primary)); color: white; padding: 30px 20px; text-align: right; border-radius: 0 0 25px 25px; }
+        .container { padding: 20px; max-width: 800px; margin: auto; }
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .debt-card { background: var(--white); border-radius: 20px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); border: 1px solid #edf2f7; }
+        .amount-tag { background: #ebf4ff; color: var(--primary); padding: 5px 12px; border-radius: 10px; font-weight: bold; margin-top: 8px; font-size: 14px; display: inline-block; }
+        
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: var(--white); display: flex; justify-content: space-around; padding: 15px 0; border-top: 1px solid #eee; z-index: 1000; }
+        .nav-item { text-align: center; color: #a0aec0; cursor: pointer; flex: 1; font-size: 12px; }
+        .nav-item.active { color: var(--primary); font-weight: bold; }
+
+        .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .theme-btn { padding: 15px; border-radius: 12px; border: none; color: white; font-weight: bold; cursor: pointer; }
+        input { width: 100%; padding: 14px; margin: 8px 0; border: 1px solid #e2e8f0; border-radius: 12px; box-sizing: border-box; background: var(--white); color: var(--text); }
+        .btn { background: var(--primary); color: white; border: none; padding: 12px 20px; border-radius: 12px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; }
+        .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="loginPage">
+    <div class="login-box">
+        <h2>بەخێرهاتیت</h2>
+        <p style="font-size: 12px; color: #666;">سیستەمی قەرزی محەمەد هەژار</p>
+        <input type="text" id="userInput" placeholder="ناوی بەکارهێنەر">
+        <input type="password" id="passInput" placeholder="وشەی نهێنی">
+        <button class="btn" onclick="checkLogin()">چوونەژوورەوە</button>
+    </div>
+</div>
+
+<div id="mainApp" style="display:none;">
+    <div class="header">
+        <h1>سیستەمی بەڕێوەبردنی قەرز</h1>
+        <p style="font-size: 12px; opacity: 0.8;">بەکارهێنەر: <span id="currentUserName"></span></p>
+    </div>
+
+    <div class="container">
+        <div id="homePage" class="page active">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>🏠 لیستی کڕیاران</h2>
+                <button onclick="showAddModal()" style="background:var(--primary); color:white; border:none; padding:10px 18px; border-radius:12px; cursor:pointer;">+ زیادکردن</button>
+            </div>
+            <div id="customerList"></div>
+        </div>
+
+        <div id="searchPage" class="page">
+            <input type="text" id="searchInput" placeholder="گەڕان بەدوای ناو یان ژمارە..." onkeyup="doSearch()">
+            <div id="searchResults" style="margin-top: 20px;"></div>
+        </div>
+
+        <div id="reportPage" class="page">
+            <div style="background:var(--white); padding:30px; border-radius:20px; text-align:center; border: 1px solid #eee;">
+                <p>کۆی گشتی قەرزەکان</p>
+                <h2 id="totalDebtReport" style="color:var(--primary); font-size:32px;">0 دینار</h2>
+            </div>
+        </div>
+
+        <div id="settingsPage" class="page">
+            <h3>🎨 تێم و ڕووکار</h3>
+            <div style="background:var(--white); padding:20px; border-radius:20px; margin-bottom:20px;">
+                <div class="theme-grid">
+                    <button class="theme-btn" style="background:#3d6cb9" onclick="changeTheme('#3d6cb9')">شین</button>
+                    <button class="theme-btn" style="background:#2ecc71" onclick="changeTheme('#2ecc71')">سەوز</button>
+                    <button class="theme-btn" style="background:#e74c3c" onclick="changeTheme('#e74c3c')">سوور</button>
+                    <button class="theme-btn" style="background:#9b59b6" onclick="changeTheme('#9b59b6')">مۆر</button>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; border-top:1px solid #eee; padding-top:15px;">
+                    <span>دۆخی تاریک</span>
+                    <input type="checkbox" onchange="toggleDark()" id="darkSwitch" style="width:auto;">
+                </div>
+            </div>
+            <button class="btn" style="background:var(--danger);" onclick="location.reload()">چوونە دەرەوە</button>
+        </div>
+    </div>
+
+    <!-- مۆدێلەکان -->
+    <div id="addModal" class="modal"><div class="login-box" style="max-width:400px; text-align:right;">
+        <h3 id="modalTitle">تۆمارکردنی نوێ</h3>
+        <input type="hidden" id="editIndex"><input type="text" id="newName" placeholder="ناوی کڕیار">
+        <input type="text" id="newPhone" placeholder="ژمارەی مۆبایل"><input type="number" id="newAmount" placeholder="بڕی قەرز">
+        <button class="btn" onclick="saveCustomer()">پاشەکەوتکردن</button><button class="btn" onclick="hideModal('addModal')" style="background:#eee; color:#333;">داخستن</button>
+    </div></div>
+
+    <div id="payModal" class="modal"><div class="login-box" style="max-width:400px; text-align:right;">
+        <h3>وەسڵکردنی پارە</h3><p id="payCustName" style="font-weight:bold; color:var(--primary);"></p>
+        <input type="hidden" id="payIndex"><input type="number" id="payAmount" placeholder="بڕی وەسڵکراو">
+        <button class="btn" style="background:var(--success);" onclick="processPayment()">تۆمارکردن</button><button class="btn" onclick="hideModal('payModal')" style="background:#eee; color:#333;">داخستن</button>
+    </div></div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchPage('home', this)">🏠<br>سەرەکی</div>
+        <div class="nav-item" onclick="switchPage('search', this)">🔍<br>گەڕان</div>
+        <div class="nav-item" onclick="switchPage('report', this)">📊<br>ڕاپۆرت</div>
+        <div class="nav-item" onclick="switchPage('settings', this)">⚙️<br>ڕێکخستن</div>
+    </div>
+</div>
+
+<script>
+    const users = {"admin": "1234", "mohammed": "2026", "staff": "0000"};
+    let debts = JSON.parse(localStorage.getItem('mohammed_debts')) || [];
+
+    function checkLogin() {
+        const u = document.getElementById('userInput').value, p = document.getElementById('passInput').value;
+        if(users[u] && users[u] === p) {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            document.getElementById('currentUserName').innerText = u;
+            renderList('customerList');
+        } else { alert("بەکارهێنەر یان وشەی نهێنی هەڵەیە!"); }
+    }
+
+    function renderList(target, data = debts) {
+        const listDiv = document.getElementById(target); listDiv.innerHTML = '';
+        data.forEach((d, i) => {
+            const idx = debts.indexOf(d);
+            listDiv.innerHTML += `
+                <div class="debt-card">
+                    <h3 style="margin:0">${d.name}</h3><p style="margin:5px 0; font-size:13px; color:#888;">📞 ${d.phone || 'نییە'}</p>
+                    <div class="amount-tag">${d.amount.toLocaleString()} دینار</div>
+                    <div style="display:flex; gap:10px; margin-top:15px; border-top:1px solid #eee; padding-top:10px;">
+                        <button onclick="showPayModal(${idx})" style="flex:1; padding:8px; border:none; border-radius:8px; background:#e8f5e9; color:var(--success); font-weight:bold; cursor:pointer;">💸 وەسڵ</button>
+                        <button onclick="showEditModal(${idx})" style="flex:1; padding:8px; border:none; border-radius:8px; background:#fff3e0; color:#f39c12; font-weight:bold; cursor:pointer;">📝 دەستکاری</button>
+                        <button onclick="deleteItem(${idx})" style="padding:8px; border:none; border-radius:8px; background:#ffebee; color:var(--danger); cursor:pointer;">🗑️</button>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function switchPage(pId, el) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById(pId + 'Page').classList.add('active'); el.classList.add('active');
+        if(pId === 'report') {
+            const total = debts.reduce((s, i) => s + i.amount, 0);
+            document.getElementById('totalDebtReport').innerText = total.toLocaleString() + " دینار";
+        }
+    }
+
+    function showAddModal() { document.getElementById('modalTitle').innerText="تۆمارکردنی نوێ"; document.getElementById('editIndex').value="-1"; document.getElementById('newName').value=""; document.getElementById('newPhone').value=""; document.getElementById('newAmount').value=""; document.getElementById('addModal').style.display='flex'; }
+    function showEditModal(i) { const d=debts[i]; document.getElementById('modalTitle').innerText="دەستکاری کڕیار"; document.getElementById('editIndex').value=i; document.getElementById('newName').value=d.name; document.getElementById('newPhone').value=d.phone; document.getElementById('newAmount').value=d.amount; document.getElementById('addModal').style.display='flex'; }
+    function hideModal(id) { document.getElementById(id).style.display='none'; }
+    
+    function saveCustomer() {
+        const i=parseInt(document.getElementById('editIndex').value), n=document.getElementById('newName').value, p=document.getElementById('newPhone').value, a=parseFloat(document.getElementById('newAmount').value);
+        if(n && !isNaN(a)) {
+            if(i===-1) debts.unshift({name:n, phone:p, amount:a}); else debts[i]={name:n, phone:p, amount:a};
+            localStorage.setItem('mohammed_debts', JSON.stringify(debts)); renderList('customerList'); hideModal('addModal');
+        }
+    }
+
+    function showPayModal(i) { document.getElementById('payIndex').value=i; document.getElementById('payCustName').innerText=debts[i].name; document.getElementById('payAmount').value=""; document.getElementById('payModal').style.display='flex'; }
+    function processPayment() {
+        const i=document.getElementById('payIndex').value, amt=parseFloat(document.getElementById('payAmount').value);
+        if(!isNaN(amt)) { debts[i].amount-=amt; if(debts[i].amount<0) debts[i].amount=0; localStorage.setItem('mohammed_debts', JSON.stringify(debts)); renderList('customerList'); hideModal('payModal'); }
+    }
+
+    function doSearch() { const t=document.getElementById('searchInput').value.toLowerCase(); const f=debts.filter(d=>d.name.toLowerCase().includes(t) || (d.phone && d.phone.includes(t))); renderList('searchResults', f); }
+    function deleteItem(i) { if(confirm("دڵنیای؟")) { debts.splice(i,1); localStorage.setItem('mohammed_debts', JSON.stringify(debts)); renderList('customerList'); } }
+    function changeTheme(c) { document.documentElement.style.setProperty('--primary', c); localStorage.setItem('mo_theme', c); }
+    function toggleDark() { document.body.classList.toggle('dark-mode'); localStorage.setItem('mo_dark', document.body.classList.contains('dark-mode')); }
+
+    window.onload = () => {
+        const c = localStorage.getItem('mo_theme'); if(c) changeTheme(c);
+        if(localStorage.getItem('mo_dark') === 'true') { document.body.classList.add('dark-mode'); document.getElementById('darkSwitch').checked = true; }
+    };
+</script>
+</body>
+</html>
